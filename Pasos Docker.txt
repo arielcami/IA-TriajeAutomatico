@@ -1,0 +1,11 @@
+1. Construir la imagen
+docker build -t sistema-triaje-aa3 .
+
+2. Listar imágenes disponibles
+docker images
+
+3. Ejecutar el contenedor
+docker run -d -p 8000:8000 --name triaje-app sistema-triaje-aa3
+
+4. Detener contenedor
+docker stop triaje-app

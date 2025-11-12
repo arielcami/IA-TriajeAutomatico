@@ -1,0 +1,30 @@
+# requirements.txt
+# Dependencias para el Sistema de Triaje Automatizado
+# Instalacion: pip install -r requirements.txt
+
+# Analisis de datos y ML
+pandas==2.0.3
+numpy==1.24.3
+scikit-learn==1.3.0
+matplotlib==3.7.2
+seaborn==0.12.2
+joblib==1.3.2
+
+# Backend API
+fastapi==0.104.1
+uvicorn==0.24.0
+python-multipart==0.0.6
+
+# CORS para frontend
+python-multipart==0.0.6
+
+# Servidor web adicional (opcional para produccion)
+gunicorn==21.2.0
+
+# Serializacion eficiente (mejor performance)
+pyarrow==14.0.1
+
+# Utilidades adicionales
+python-dateutil==2.8.2
+pytz==2023.3
+tzdata==2023.3

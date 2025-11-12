@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Triaje Automatizado</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .urg-baja {
+            background-color: #10B981;
+            color: white;
+        }
+
+        .urg-media {
+            background-color: #F59E0B;
+            color: white;
+        }
+
+        .urg-alta {
+            background-color: #EF4444;
+            color: white;
+        }
+
+        .urg-maxima {
+            background-color: #7C3AED;
+            color: white;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3B82F6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-heartbeat text-2xl text-blue-600"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Sistema de Triaje Automatizado</h1>
+                        <p class="text-sm text-gray-500">Machine Learning para priorización médica</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="apiStatus" class="flex items-center space-x-2 px-3 py-1 rounded-full text-sm">
+                        <span class="w-2 h-2 bg-red-500 rounded-full pulse-animation"></span>
+                        <span>Conectando...</span>
+                    </span>
+                    <button onclick="showInfo()" class="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-info-circle text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Form Section -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <div class="flex items-center space-x-3 mb-6">
+                <i class="fas fa-user-injured text-2xl text-blue-600"></i>
+                <h2 class="text-xl font-semibold text-gray-800">Datos del Paciente</h2>
+            </div>
+
+            <form id="triajeForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Columna 1 -->
+                <div class="space-y-4">
+                    <!-- Edad -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-birthday-cake mr-2"></i>Edad
+                        </label>
+                        <input type="number" id="edad" name="edad" min="0" max="120"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                            placeholder="Edad en años" required>
+                    </div>
+
+                    <!-- Sexo -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-venus-mars mr-2"></i>Sexo
+                        </label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label
+                                class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-400 transition-colors">
+                                <input type="radio" name="sexo" value="M" class="mr-3 text-blue-600" required>
+                                <i class="fas fa-mars text-blue-500 mr-2"></i>
+                                <span>Masculino</span>
+                            </label>
+                            <label
+                                class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-pink-400 transition-colors">
+                                <input type="radio" name="sexo" value="F" class="mr-3 text-pink-600" required>
+                                <i class="fas fa-venus text-pink-500 mr-2"></i>
+                                <span>Femenino</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Signos Vitales -->
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-medium text-gray-800 flex items-center">
+                            <i class="fas fa-heartbeat mr-2 text-red-500"></i>Signos Vitales
+                        </h3>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">Temperatura (°C)</label>
+                                <input type="number" id="temperatura" name="temperatura" step="0.1" min="30" max="45"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                    placeholder="37.0" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">Sat. O₂ (%)</label>
+                                <input type="number" id="saturacion_oxigeno" name="saturacion_oxigeno" min="70"
+                                    max="100"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                    placeholder="98" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna 2 -->
+                <div class="space-y-4">
+                    <!-- Presión Arterial -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-tachometer-alt mr-2 text-purple-500"></i>Presión Arterial
+                        </label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1">Sistólica</label>
+                                <input type="number" id="presion_sistolica" name="presion_sistolica" min="70" max="250"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                    placeholder="120" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1">Diastólica</label>
+                                <input type="number" id="presion_diastolica" name="presion_diastolica" min="40"
+                                    max="150"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                                    placeholder="80" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Frecuencia Cardíaca -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-heart mr-2 text-red-500"></i>Frecuencia Cardíaca
+                        </label>
+                        <input type="number" id="frecuencia_cardiaca" name="frecuencia_cardiaca" min="40" max="200"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                            placeholder="Latidos por minuto" required>
+                    </div>
+
+                    <!-- Síntoma Principal -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-stethoscope mr-2 text-green-500"></i>Síntoma Principal
+                        </label>
+                        <select id="sintoma_principal" name="sintoma_principal"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                            required>
+                            <option value="">Seleccione un síntoma...</option>
+                            <!-- Los síntomas se cargarán dinámicamente -->
+                        </select>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end space-x-4 mt-8 pt-6 border-t border-gray-200">
+                <button type="button" onclick="clearForm()"
+                    class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center">
+                    <i class="fas fa-eraser mr-2"></i>Limpiar
+                </button>
+                <button type="button" onclick="submitForm()" id="submitBtn"
+                    class="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center shadow-lg shadow-blue-200">
+                    <i class="fas fa-brain mr-2"></i>Evaluar Urgencia
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section (Hidden by default) -->
+        <div id="resultsSection" class="bg-white rounded-xl shadow-lg p-6 hidden">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-chart-bar text-2xl text-green-600"></i>
+                    <h2 class="text-xl font-semibold text-gray-800">Resultado de la Evaluación</h2>
+                </div>
+                <button onclick="closeResults()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <div id="resultContent" class="space-y-6">
+                <!-- Resultado se mostrará aquí dinámicamente -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="text-center text-gray-500 text-sm">
+                <p>Sistema de Triaje Automatizado - Machine Learning para optimización de recursos médicos</p>
+                <p class="mt-1">© 2025 Curso de Soluciones de Inteligencia Artificial - Gupo 1 - CERTUS</p>
+                <p class="mt-1">Docente: Christian Adolfo Aliaga Yupanqui</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let sintomasDisponibles = [];
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function () {
+            checkAPIStatus();
+            loadSintomas();
+            setupFormValidation();
+        });
+
+        // Verificar estado del API
+        async function checkAPIStatus() {
+            try {
+                const response = await axios.get(`${API_BASE}/health`);
+                updateAPIStatus(true, 'Conectado');
+            } catch (error) {
+                updateAPIStatus(false, 'Error de conexión');
+            }
+        }
+
+        function updateAPIStatus(connected, message) {
+            const statusElement = document.getElementById('apiStatus');
+            const dot = statusElement.querySelector('span:first-child');
+
+            if (connected) {
+                dot.className = 'w-2 h-2 bg-green-500 rounded-full';
+                statusElement.innerHTML = `<span class="w-2 h-2 bg-green-500 rounded-full"></span><span>${message}</span>`;
+            } else {
+                dot.className = 'w-2 h-2 bg-red-500 rounded-full pulse-animation';
+                statusElement.innerHTML = `<span class="w-2 h-2 bg-red-500 rounded-full pulse-animation"></span><span>${message}</span>`;
+            }
+        }
+
+        // Cargar síntomas disponibles
+        async function loadSintomas() {
+            try {
+                const response = await axios.get(`${API_BASE}/sintomas`);
+                sintomasDisponibles = response.data.sintomas_soportados;
+                populateSintomasSelect();
+            } catch (error) {
+                console.error('Error cargando síntomas:', error);
+                showError('No se pudieron cargar los síntomas disponibles');
+            }
+        }
+
+        function populateSintomasSelect() {
+            const select = document.getElementById('sintoma_principal');
+            select.innerHTML = '<option value="">Seleccione un síntoma...</option>';
+
+            sintomasDisponibles.forEach(sintoma => {
+                const option = document.createElement('option');
+                option.value = sintoma;
+                option.textContent = sintoma.replace(/_/g, ' ').toUpperCase();
+                select.appendChild(option);
+            });
+        }
+
+        // Configurar validación del formulario
+        function setupFormValidation() {
+            const form = document.getElementById('triajeForm');
+            const inputs = form.querySelectorAll('input, select');
+
+            inputs.forEach(input => {
+                input.addEventListener('input', function () {
+                    if (this.checkValidity()) {
+                        this.classList.remove('border-red-500');
+                        this.classList.add('border-green-500');
+                    } else {
+                        this.classList.remove('border-green-500');
+                        this.classList.add('border-red-500');
+                    }
+                });
+            });
+        }
+
+        // Enviar formulario
+        async function submitForm() {
+            const form = document.getElementById('triajeForm');
+
+            if (!form.checkValidity()) {
+                showError('Por favor, complete todos los campos requeridos correctamente');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+
+            // Mostrar loading
+            submitBtn.innerHTML = '<div class="loading-spinner"></div>';
+            submitBtn.disabled = true;
+
+            try {
+                const formData = new FormData(form);
+                const pacienteData = {
+                    edad: parseInt(formData.get('edad')),
+                    sexo: formData.get('sexo'),
+                    temperatura: parseFloat(formData.get('temperatura')),
+                    presion_sistolica: parseInt(formData.get('presion_sistolica')),
+                    presion_diastolica: parseInt(formData.get('presion_diastolica')),
+                    frecuencia_cardiaca: parseInt(formData.get('frecuencia_cardiaca')),
+                    saturacion_oxigeno: parseInt(formData.get('saturacion_oxigeno')),
+                    sintoma_principal: formData.get('sintoma_principal')
+                };
+
+                const response = await axios.post(`${API_BASE}/predict`, pacienteData);
+                showResults(response.data);
+
+            } catch (error) {
+                console.error('Error en la predicción:', error);
+                showError('Error al procesar la evaluación. Verifique la conexión con el servidor.');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Mostrar resultados
+        function showResults(result) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultContent = document.getElementById('resultContent');
+
+            const urgencyClass = `urg-${result.nivel_urgencia_texto.toLowerCase().split(' ')[1]}`;
+            const confidencePercent = (result.confidence * 100).toFixed(1);
+
+            resultContent.innerHTML = `
+                <div class="text-center">
+                    <div class="${urgencyClass} inline-flex items-center space-x-3 px-6 py-4 rounded-2xl shadow-lg mb-4">
+                        <i class="fas fa-${getUrgencyIcon(result.nivel_urgencia)} text-2xl"></i>
+                        <div class="text-left">
+                            <div class="text-sm font-medium opacity-90">NIVEL DE URGENCIA</div>
+                            <div class="text-2xl font-bold">${result.nivel_urgencia_texto.toUpperCase()}</div>
+                        </div>
+                    </div>
+                    <div class="text-sm text-gray-600 mb-6">
+                        Confianza del modelo: <span class="font-semibold text-green-600">${confidencePercent}%</span>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-chart-pie mr-2 text-purple-500"></i>Distribución de Probabilidades
+                    </h3>
+                    <div class="space-y-3">
+                        ${Object.entries(result.probabilidades).map(([clase, prob]) => {
+                const percent = (prob * 100).toFixed(1);
+                const claseIndex = clase.split('_')[1];
+                const className = `urg-${['baja', 'media', 'alta', 'maxima'][claseIndex]}`;
+                const label = ['Urg. Baja', 'Urg. Media', 'Urg. Alta', 'Urg. Máxima'][claseIndex];
+
+                return `
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm font-medium text-gray-700">${label}</span>
+                                    <div class="flex items-center space-x-3 w-48">
+                                        <div class="flex-1 bg-gray-200 rounded-full h-3">
+                                            <div class="${className} h-3 rounded-full transition-all duration-1000" 
+                                                 style="width: ${percent}%"></div>
+                                        </div>
+                                        <span class="text-sm font-semibold text-gray-700 w-12">${percent}%</span>
+                                    </div>
+                                </div>
+                            `;
+            }).join('')}
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-lightbulb text-blue-500 text-lg mt-1"></i>
+                        <div>
+                            <h4 class="font-semibold text-blue-800">Recomendación</h4>
+                            <p class="text-blue-700 text-sm mt-1">${getRecommendation(result.nivel_urgencia)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+
+            // Mostrar alerta de éxito
+            Swal.fire({
+                icon: 'success',
+                title: 'Evaluación Completada',
+                text: `Nivel de urgencia: ${result.nivel_urgencia_texto}`,
+                confirmButtonText: 'Entendido',
+                confirmButtonColor: '#3B82F6'
+            });
+        }
+
+        // Funciones auxiliares
+        function getUrgencyIcon(nivel) {
+            const icons = ['heart', 'exclamation-triangle', 'exclamation-circle', 'skull-crossbones'];
+            return icons[nivel] || 'stethoscope';
+        }
+
+        function getRecommendation(nivel) {
+            const recommendations = [
+                "Puede esperar turno regular. Monitoreo básico recomendado.",
+                "Atención prioritaria recomendada. Evaluación médica en las próximas 2 horas.",
+                "Atención inmediata requerida. Prioridad alta en sala de emergencias.",
+                "Emergencia crítica. Atención médica inmediata y recursos especializados requeridos."
+            ];
+            return recommendations[nivel] || "Evaluación médica recomendada.";
+        }
+
+        function clearForm() {
+            document.getElementById('triajeForm').reset();
+            document.querySelectorAll('input, select').forEach(input => {
+                input.classList.remove('border-green-500', 'border-red-500');
+            });
+
+            Swal.fire({
+                icon: 'info',
+                title: 'Formulario Limpiado',
+                text: 'Todos los campos han sido restablecidos',
+                confirmButtonText: 'Continuar',
+                confirmButtonColor: '#6B7280'
+            });
+        }
+
+        function closeResults() {
+            document.getElementById('resultsSection').classList.add('hidden');
+        }
+
+        function showError(message) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: message,
+                confirmButtonText: 'Entendido',
+                confirmButtonColor: '#EF4444'
+            });
+        }
+
+        function showInfo() {
+            Swal.fire({
+                title: 'Sistema de Triaje Automatizado',
+                html: `
+                    <div class="text-left space-y-3">
+                        <p><strong>Versión:</strong> 1.0.0</p>
+                        <p><strong>Tecnologías:</strong> Machine Learning, FastAPI, Tailwind CSS</p>
+                        <p><strong>Modelo:</strong> Random Forest Classifier</p>
+                        <p><strong>Precisión:</strong> 98.13% en conjunto de prueba</p>
+                        <p class="text-sm text-gray-600 mt-4">
+                            Sistema desarrollado para el curso de Soluciones de Inteligencia Artificial.
+                            Optimiza la priorización de pacientes en entornos médicos.
+                        </p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonText: 'Entendido',
+                confirmButtonColor: '#3B82F6'
+            });
+        }
+    </script>
+</body>
+
+</html>
